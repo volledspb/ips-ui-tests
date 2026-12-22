@@ -17,14 +17,17 @@ from src.dashboard_page import DashboardPage
     ],
 )
 def test_alerts_counter_increases(dashboard_page: DashboardPage, glucose: int | float) -> None:
-    before = dashboard_page.get_alerts_count()
+    with allure.step("Считать начальное количество тревог"):
+        before = dashboard_page.get_alerts_count()
 
-    dashboard_page.send_glucose(glucose)
+    with allure.step(f"Отправить глюкозу {glucose} ммоль/л через Devpanel"):
+        dashboard_page.send_glucose(glucose)
 
-    expect(
-        dashboard_page.alerts_counter,
-        f"При глюкозе {glucose} ммоль/л счётчик тревог должен вырасти с {before} до {before + 1}",
-    ).to_have_text(str(before + 1), timeout=UI_TIMEOUT_MS)
+    with allure.step(f"Проверить увеличение счётчика тревог с {before} до {before + 1}"):
+        expect(
+            dashboard_page.alerts_counter,
+            f"При глюкозе {glucose} ммоль/л счётчик тревог должен вырасти с {before} до {before + 1}",
+        ).to_have_text(str(before + 1), timeout=UI_TIMEOUT_MS)
 
 
 @allure.feature("Панель управления помпой")
@@ -38,15 +41,19 @@ def test_alerts_counter_increases(dashboard_page: DashboardPage, glucose: int | 
     ],
 )
 def test_alerts_counter_unchanged(dashboard_page: DashboardPage, glucose: float) -> None:
-    before = dashboard_page.get_alerts_count()
+    with allure.step("Считать начальное количество тревог"):
+        before = dashboard_page.get_alerts_count()
 
-    dashboard_page.send_glucose(glucose)
+    with allure.step(f"Отправить глюкозу {glucose} ммоль/л через Devpanel"):
+        dashboard_page.send_glucose(glucose)
 
-    expect(
-        dashboard_page.glucose_value,
-        f"Не дождались обновления панели после отправки {glucose} ммоль/л",
-    ).to_have_text(str(glucose), timeout=UI_TIMEOUT_MS)
-    after = dashboard_page.get_alerts_count_after_measurement()
-    assert after == before, (
-        f"При глюкозе {glucose} ммоль/л счётчик тревог изменился с {before} до {after}"
-    )
+    with allure.step("Дождаться отображения нового измерения"):
+        expect(
+            dashboard_page.glucose_value,
+            f"Не дождались обновления панели после отправки {glucose} ммоль/л",
+        ).to_have_text(str(glucose), timeout=UI_TIMEOUT_MS)
+    with allure.step(f"Проверить, что количество тревог осталось равным {before}"):
+        after = dashboard_page.get_alerts_count_after_measurement()
+        assert after == before, (
+            f"При глюкозе {glucose} ммоль/л счётчик тревог изменился с {before} до {after}"
+        )

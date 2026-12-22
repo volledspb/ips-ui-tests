@@ -26,13 +26,16 @@ from src.dashboard_page import DashboardPage
 def test_current_glucose(
     dashboard_page: DashboardPage, glucose: int | float, expected_value: str, expected_level: str
 ) -> None:
-    dashboard_page.send_glucose(glucose)
+    with allure.step(f"Отправить глюкозу {glucose} ммоль/л через Devpanel"):
+        dashboard_page.send_glucose(glucose)
 
-    expect(
-        dashboard_page.glucose_value,
-        f"После отправки {glucose} ммоль/л ожидалось значение {expected_value}",
-    ).to_have_text(expected_value, timeout=UI_TIMEOUT_MS)
-    expect(
-        dashboard_page.glucose_level,
-        f"Для глюкозы {glucose} ммоль/л ожидалась подпись «{expected_level}»",
-    ).to_have_text(expected_level, timeout=UI_TIMEOUT_MS)
+    with allure.step(f"Проверить значение текущей глюкозы: {expected_value} ммоль/л"):
+        expect(
+            dashboard_page.glucose_value,
+            f"После отправки {glucose} ммоль/л ожидалось значение {expected_value}",
+        ).to_have_text(expected_value, timeout=UI_TIMEOUT_MS)
+    with allure.step(f"Проверить подпись «{expected_level}»"):
+        expect(
+            dashboard_page.glucose_level,
+            f"Для глюкозы {glucose} ммоль/л ожидалась подпись «{expected_level}»",
+        ).to_have_text(expected_level, timeout=UI_TIMEOUT_MS)
