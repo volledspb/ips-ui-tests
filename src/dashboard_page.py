@@ -1,6 +1,9 @@
-from playwright.sync_api import Page
+from contextlib import suppress
 
-from src.config import DASHBOARD_URL, UI_TIMEOUT_MS
+from playwright.sync_api import Page
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
+from src.config import ALERTS_COUNTER_TIMEOUT_MS, DASHBOARD_URL, UI_TIMEOUT_MS
 
 
 class DashboardPage:
@@ -37,3 +40,8 @@ class DashboardPage:
         if not self.alerts_counter.is_visible():
             return 0
         return int(self.alerts_counter.inner_text())
+
+    def get_alerts_count_after_measurement(self) -> int:
+        with suppress(PlaywrightTimeoutError):
+            self.alerts_counter.wait_for(timeout=ALERTS_COUNTER_TIMEOUT_MS)
+        return self.get_alerts_count()
