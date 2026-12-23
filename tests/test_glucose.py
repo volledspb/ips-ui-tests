@@ -4,6 +4,7 @@ from playwright.sync_api import expect
 
 from src.config import UI_TIMEOUT_MS
 from src.dashboard_page import DashboardPage
+from src.enums import GlucoseLevel
 
 
 @allure.feature("Панель управления помпой")
@@ -12,22 +13,24 @@ from src.dashboard_page import DashboardPage
 @pytest.mark.parametrize(
     ("glucose", "expected_value", "expected_level"),
     [
-        pytest.param(4.4, "4.4", "Низкий", id="below-low-threshold"),
-        pytest.param(4.5, "4.5", "Низкий", id="at-low-threshold"),
-        pytest.param(4.6, "4.6", "Норма", id="above-low-threshold"),
-        pytest.param(9.9, "9.9", "Норма", id="below-high-threshold"),
-        pytest.param(10, "10.0", "Высокий", id="at-high-threshold"),
-        pytest.param(10.1, "10.1", "Высокий", id="above-high-threshold"),
-        pytest.param(3, "3.0", "Низкий", id="inside-low-range"),
-        pytest.param(6.23, "6.2", "Норма", id="inside-normal-range"),
-        pytest.param(15, "15.0", "Высокий", id="inside-high-range"),
+        pytest.param(4.4, "4.4", GlucoseLevel.LOW, id="below-low-threshold"),
+        pytest.param(4.5, "4.5", GlucoseLevel.LOW, id="at-low-threshold"),
+        pytest.param(4.6, "4.6", GlucoseLevel.NORMAL, id="above-low-threshold"),
+        pytest.param(9.9, "9.9", GlucoseLevel.NORMAL, id="below-high-threshold"),
+        pytest.param(10, "10.0", GlucoseLevel.HIGH, id="at-high-threshold"),
+        pytest.param(10.1, "10.1", GlucoseLevel.HIGH, id="above-high-threshold"),
+        pytest.param(3, "3.0", GlucoseLevel.LOW, id="inside-low-range"),
+        pytest.param(6.23, "6.2", GlucoseLevel.NORMAL, id="inside-normal-range"),
+        pytest.param(15, "15.0", GlucoseLevel.HIGH, id="inside-high-range"),
     ],
 )
 def test_current_glucose(
-    dashboard_page: DashboardPage, glucose: int | float, expected_value: str, expected_level: str
+    dashboard_page: DashboardPage,
+    glucose: int | float,
+    expected_value: str,
+    expected_level: GlucoseLevel,
 ) -> None:
-    with allure.step(f"Отправить глюкозу {glucose} ммоль/л через Devpanel"):
-        dashboard_page.send_glucose(glucose)
+    dashboard_page.send_glucose(glucose)
 
     with allure.step(f"Проверить значение текущей глюкозы: {expected_value} ммоль/л"):
         expect(
@@ -38,4 +41,4 @@ def test_current_glucose(
         expect(
             dashboard_page.glucose_level,
             f"Для глюкозы {glucose} ммоль/л ожидалась подпись «{expected_level}»",
-        ).to_have_text(expected_level, timeout=UI_TIMEOUT_MS)
+        ).to_have_text(expected_level.value, timeout=UI_TIMEOUT_MS)

@@ -14,16 +14,22 @@ from src.dashboard_page import DashboardPage
 @allure.title("Запустить Chromium")
 def browser() -> Iterator[Browser]:
     with sync_playwright() as playwright:
-        with playwright.chromium.launch() as chromium:
+        chromium = playwright.chromium.launch()
+        try:
             yield chromium
+        finally:
+            chromium.close()
 
 
 @pytest.fixture
 @allure.title("Создать изолированный контекст браузера")
 def context(browser: Browser) -> Iterator[BrowserContext]:
-    with browser.new_context() as context:
+    context = browser.new_context()
+    try:
         context.set_default_timeout(UI_TIMEOUT_MS)
         yield context
+    finally:
+        context.close()
 
 
 @pytest.fixture
@@ -42,11 +48,9 @@ def pump_id() -> str:
 @allure.title("Подготовить панель управления помпой")
 def dashboard_page(page: Page, pump_id: str) -> DashboardPage:
     dashboard = DashboardPage(page)
-    with allure.step("Открыть панель управления"):
-        dashboard.open()
-    with allure.step(f"Выбрать помпу {pump_id} и обновить страницу"):
-        dashboard.select_pump(pump_id)
-        dashboard.refresh()
+    dashboard.open()
+    dashboard.select_pump(pump_id)
+    dashboard.refresh()
     return dashboard
 
 
